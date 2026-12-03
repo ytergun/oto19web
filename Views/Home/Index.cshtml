@@ -1,0 +1,42 @@
+@model HomePage
+@{
+    var settings = (Dictionary<string, string>)ViewData["Settings"]!;
+    var featured = Model.Featured.FirstOrDefault(p => Store.SafeImage(p.Image) is not null);
+}
+<section class="hero home-hero @(featured is not null ? "has-feature" : "")">
+    <div class="hero-content">
+        <span class="hero-pill">Servis ve bayilere toptan tedarik</span>
+        <h1>VAG ve BMW için<br><span>toptan yedek parça.</span></h1>
+        <p class="hero-lead">@string.Join(", ", Catalogue.Brands) için orijinal ve yan sanayi yedek parçalar. Parça adı, OEM kodu veya araç modeliyle arayın.</p>
+        <form action="/katalog" class="hero-search" role="search">
+            <input type="search" name="q" aria-label="Parça ara" placeholder="Parça adı, OEM kodu, marka veya araç modeli ara…" autocomplete="off">
+            <button class="btn">Katalogda Ara</button>
+        </form>
+        <div class="quick-tags"><span>Araç markaları</span>
+            @foreach (var brand in Catalogue.Brands) { <a class="brand-link" href="@QueryHelpers.AddQueryString("/katalog", "marka", brand)">@brand</a> }
+        </div>
+        <div class="hero-cta"><a class="btn btn-ghost" href="/katalog">Tüm Kataloğu İncele</a><a class="btn btn-ghost" href="/bayi-basvuru">Bayi Başvurusu Yap</a></div>
+    </div>
+    @if (featured is not null) { <figure class="hero-feature"><img src="@Store.SafeImage(featured.Image)" alt="@featured.Name" fetchpriority="high"><figcaption>@featured.Name</figcaption></figure> }
+</section>
+<section class="trust-strip">
+    <div class="trust-item"><strong>Toptan Tedarik</strong><span>Servis ve bayiler için parça tedariki</span></div>
+    <div class="trust-item"><strong>Orijinal ve Yan Sanayi</strong><span>Yedi araç markası için seçenekler</span></div>
+    <div class="trust-item"><strong>Bayiye Özel Fiyat</strong><span>WhatsApp üzerinden teklif isteyin</span></div>
+    <div class="trust-item"><strong>Sipariş Listesi</strong><span>İhtiyaçlarınızı tek listede toplayın</span></div>
+</section>
+<section class="sec"><div class="sec-head"><h2>Kategoriler</h2><a href="/katalog" class="link-more">Tümünü Gör</a></div>
+    <div class="cat-grid">
+    @foreach (var category in Catalogue.Categories) {
+        <a class="cat-card" href="@QueryHelpers.AddQueryString("/katalog","kat",category)">
+            <span class="cat-meta"><strong>@category</strong><small>@(Model.Categories.FirstOrDefault(x => x.Category == category)?.Total ?? 0) parça</small></span>
+        </a>
+    }
+    </div>
+</section>
+@if (Model.Featured.Count > 0) {
+<section class="sec"><div class="sec-head"><h2>Yeni Eklenen Parçalar</h2><a href="/katalog" class="link-more">Kataloğa Git</a></div>
+    <div class="grid">@foreach (var part in Model.Featured) { <partial name="_PartCard" model="part" /> }</div>
+</section>
+}
+<section class="sec panel"><h2>@settings["about_title"]</h2><p class="mut">@settings["about_text"]</p><a class="btn btn-ghost" href="/iletisim">İletişim</a></section>

@@ -1,0 +1,42 @@
+@{ var settings = (Dictionary<string, string>)ViewData["Settings"]!; }
+
+    <div class="page-head">
+      <div>
+        <span class="eyebrow">Hızlı Teklif & Sipariş</span>
+        <h1>Sipariş Listem</h1>
+      </div>
+      <a href="/katalog" class="btn btn-ghost">+ Katalogdan Parça Ekle</a>
+    </div>
+
+    <div class="list-layout">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Seçilen Parçalar</h2>
+          <button type="button" id="clearList" class="lnk">Listeyi Temizle</button>
+        </div>
+        <div id="list"></div>
+      </section>
+
+      <aside class="panel sticky-side">
+        <h2>Siparişi Tamamla</h2>
+        <div class="summary-box" id="listSummary">
+          <div><span>Parça Çeşidi</span><strong id="sumKinds">0</strong></div>
+          <div><span>Toplam Adet</span><strong id="sumQty">0</strong></div>
+        </div>
+        <div id="orderDone" class="order-done" hidden>
+          <h3>Siparişiniz Kaydedildi ✓</h3>
+          <p>Sipariş numaranız: <strong id="doneCode"></strong></p>
+          <p class="mut">Kaydınız yönetici panelimize düştü. Hızlı fiyat ve termin teyidi için WhatsApp penceresinden mesajı gönderebilirsiniz.</p>
+          <a id="doneWaLink" href="#" target="_blank" rel="noopener" class="btn btn-wa full">WhatsApp ile Hemen Gönder</a>
+          <button type="button" id="doneResetBtn" class="btn btn-ghost full">Yeni Sipariş Listesi Başlat</button>
+        </div>
+        <form id="ord" class="form">
+          <label>Firma Unvanı *<input id="firm" name="firm" placeholder="Örn: Yıldız Oto Servis Ltd. Şti." required></label>
+          <label>İletişim Telefonu *<input id="phone" name="phone" type="tel" placeholder="05XX XXX XX XX" required></label>
+          <label>Sipariş Notu<textarea id="note" name="note" rows="3" placeholder="Sevkiyat tercihi, plaka veya ek bilgi…"></textarea></label>
+          <p id="ordErr" class="err" hidden></p>
+          <button type="submit" id="ordSubmit" class="btn btn-wa full">Siparişi Kaydet ve WhatsApp'tan Gönder</button>
+        </form>
+        <p class="mut small-note">@settings["notice"]</p>
+      </aside>
+    </div>

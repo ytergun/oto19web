@@ -1,0 +1,14 @@
+@{
+    var s = (Dictionary<string, string>)ViewData["Settings"]!;
+}
+<div class="page-head"><h1>Hakkımızda &amp; İletişim</h1></div>
+<section class="about-contact">
+    <div class="about-box"><h2>@s["about_title"]</h2><p class="mut">@s["about_text"]</p><a class="btn" href="/katalog">Kataloğu İncele</a></div>
+    <div class="contact-box"><h2>İletişim Bilgilerimiz</h2><div class="contact-list">
+        <div><span>Firma</span><strong>@s["company_name"]</strong></div>
+        <div><span>Adres</span><strong>@s["address"]</strong></div>
+        <div><span>Telefon</span><a href="tel:@s["phone"]">@s["phone"]</a></div>
+        <div><span>E-posta</span><a href="mailto:@s["email"]">@s["email"]</a></div>
+        <div><span>Çalışma Saatleri</span><strong>@s["hours"]</strong></div>
+    </div><a class="btn btn-wa full" href="@("https://wa.me/" + s["whatsapp"])" target="_blank" rel="noopener">WhatsApp Üzerinden Yazın</a></div>
+</section>

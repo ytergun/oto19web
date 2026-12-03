@@ -1,0 +1,36 @@
+@model CatalogPage
+@{
+    var f = Model.Filter;
+    var sorts = new[] { ("yeni", "En Yeni"), ("ad_asc", "Ada Göre (A–Z)"), ("ad_desc", "Ada Göre (Z–A)") };
+    var hasFilter = !string.IsNullOrEmpty(f.Q + f.Kat + f.Marka + f.Stok) || f.Sirala is "ad_asc" or "ad_desc";
+}
+<div class="page-head catalog-head"><div><h1>Parça Kataloğu</h1><p>Parça adı, OEM kodu veya araç model koduyla arayın.</p></div><span class="count-pill">@Model.Rows.Count ürün listeleniyor</span></div>
+<nav class="catalog-categories" aria-label="Hızlı kategori seçimi"><div class="cat-pills">
+    @foreach (var category in Catalogue.Categories.Prepend("")) {
+        var link = QueryHelpers.AddQueryString("/katalog", new Dictionary<string, string?> { ["kat"] = category.Length == 0 ? null : category, ["q"] = f.Q, ["marka"] = f.Marka, ["stok"] = f.Stok, ["sirala"] = f.Sirala });
+        <a class="pill @(f.Kat == category ? "active" : "")" aria-current="@(f.Kat == category ? "true" : null)" href="@link">@(category.Length == 0 ? "Tümü" : category)</a>
+    }
+</div></nav>
+<form class="filter-bar catalog-filters" action="/katalog" method="get" role="search" aria-label="Katalog filtreleri">
+    <label class="search-field">Parça ara<input type="search" name="q" value="@f.Q" placeholder="Parça adı, OEM kodu, marka veya araç ara…"></label>
+    <label>Kategori<select name="kat"><option value="">Tüm Kategoriler</option>
+        @foreach (var c in Catalogue.Categories) { <option selected="@(f.Kat == c)" value="@c">@c</option> }
+    </select></label>
+    <label>Araç markası<select name="marka"><option value="">Tüm Markalar</option>
+        @foreach (var b in Catalogue.Brands) { <option selected="@(f.Marka == b)" value="@b">@b</option> }
+    </select></label>
+    <label>Stok Durumu<select name="stok"><option value="">Tüm Stoklar</option>
+        @foreach (var stock in Catalogue.Stocks) { <option selected="@(f.Stok == stock)" value="@stock">Stok: @stock</option> }
+    </select></label>
+    <label>Sıralama<select name="sirala">
+        @foreach (var (key, name) in sorts) { <option selected="@(f.Sirala == key)" value="@key">@name</option> }
+    </select></label>
+    <div class="filter-actions"><button class="btn">Filtrele</button>
+        @if (hasFilter) { <a href="/katalog" class="btn btn-ghost">Temizle</a> }
+    </div>
+</form>
+@if (Model.Rows.Count > 0) {
+    <div class="grid">@foreach (var part in Model.Rows) { <partial name="_PartCard" model="part" /> }</div>
+} else {
+    <section class="empty-box catalog-empty"><h2>Eşleşen parça bulunamadı</h2><p class="mut">Filtreleri değiştirin veya OEM numarasını WhatsApp hattımızdan sorun.</p><a href="/katalog" class="btn btn-ghost">Tüm Ürünleri Göster</a></section>
+}
