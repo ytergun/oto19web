@@ -1,0 +1,16 @@
+@{
+    var s = (Dictionary<string,string>)ViewData["Settings"]!;
+    var fields = new[] { ("company_name","Firma Adı"), ("tagline","Slogan"), ("phone","Telefon"), ("email","E-posta"), ("whatsapp","WhatsApp Numarası"), ("hours","Çalışma Saatleri"), ("address","Adres"), ("about_title","Hakkımızda Başlığı") };
+}
+<div class="page-head"><h1>Site Ayarları</h1></div>
+<form class="panel form wide-form" action="/admin/ayarlar" method="post">
+    @Html.AntiForgeryToken()
+    @for (var i = 0; i < fields.Length; i += 2) {
+        <div class="form-row">
+        @foreach (var (key, label) in fields.Skip(i).Take(2)) { <label>@label<input name="@key" value="@s[key]"></label> }
+        </div>
+    }
+    <label>Hakkımızda Metni<textarea name="about_text" rows="4">@s["about_text"]</textarea></label>
+    <label>Katalog ve Sipariş Bilgilendirmesi<textarea name="notice" rows="3">@s["notice"]</textarea></label>
+    <div><button class="btn">Ayarları Kaydet</button></div>
+</form>

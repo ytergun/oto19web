@@ -1,0 +1,18 @@
+@{ Layout = null; }
+<!doctype html>
+<html lang="tr">
+<head><partial name="_Head" /></head>
+<body class="login-page">
+<main class="login-card">
+    <a class="logo" href="/"><img src="/logo.jpg" alt="Oto19" class="logo-img"><span>OTO<b>19</b><small>YÖNETİM</small></span></a>
+    <h1>Yönetici Girişi</h1>
+    @if (ViewData["Error"] is string error) { <div class="alert alert-err" role="alert">@error</div> }
+    <form method="post" action="/admin/giris" class="form">
+        @Html.AntiForgeryToken()
+        <label>Yönetici Şifresi<input type="password" name="pw" autocomplete="current-password" required></label>
+        <button class="btn full">Panele Giriş Yap</button>
+    </form>
+    <a class="link-more" href="/">Mağazaya Dön</a>
+</main>
+</body>
+</html>

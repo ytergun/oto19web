@@ -1,0 +1,45 @@
+@model ListPage<OrderRow>
+@functions {
+    private static string Link(string? status, string query) =>
+        QueryHelpers.AddQueryString("/admin/siparisler", new Dictionary<string, string?> { ["durum"] = status, ["q"] = query });
+}
+<div class="page-head"><h1>Siparişler (@Model.Rows.Count)</h1></div>
+<nav class="cat-pills" aria-label="Sipariş durumları">
+    @foreach (var s in Catalogue.OrderStates.Prepend("")) {
+        <a class="pill @(s == Model.Status ? "active" : null)" href="@Link(s, Model.Query)">@(s == "" ? "Tümü" : s)</a>
+    }
+</nav>
+<form class="filter-bar" method="get" action="/admin/siparisler">
+    <input type="hidden" name="durum" value="@Model.Status">
+    <input name="q" type="search" aria-label="Sipariş ara" placeholder="Sipariş kodu, firma veya telefon" value="@Model.Query">
+    <button class="btn">Ara</button>
+    @if (Model.Query.Length + Model.Status.Length > 0) { <a class="btn btn-ghost" href="/admin/siparisler">Temizle</a> }
+</form>
+<div class="orders-stack">
+@foreach (var order in Model.Rows) {
+    var phone = Store.PhoneDigits(order.Phone);
+    if (phone.StartsWith('0')) phone = "90" + phone[1..];
+    else if (phone.Length == 10) phone = "90" + phone;
+    var wa = $"https://wa.me/{phone}?text={Uri.EscapeDataString($"Merhaba {order.Firm}, {order.OrderCode} numaralı siparişiniz hakkında Oto19’dan yazıyoruz.")}";
+    <article class="order-card">
+        <div class="order-head">
+            <div><span class="order-code">@order.OrderCode</span><strong class="order-firm">@order.Firm</strong><span class="mut">@Catalogue.Date(order.Created)</span></div>
+            <div class="order-head-right"><span class="st s-@Catalogue.Css(order.Status)">@order.Status</span>
+                <form action="/admin/siparis/@order.Id/durum" method="post">@Html.AntiForgeryToken()
+                    <select name="status" aria-label="Sipariş durumu" onchange="this.form.submit()">
+                    @foreach (var s in Catalogue.OrderStates) { <option value="@s" selected="@(order.Status == s)">@s</option> }
+                    </select>
+                </form>
+            </div>
+        </div>
+        <div class="order-meta"><span>Telefon: <a href="tel:@order.Phone">@order.Phone</a></span><span>Toplam: @order.TotalItems çeşit / @order.TotalQty adet</span>
+            @if (!string.IsNullOrWhiteSpace(order.Note)) { <span>Not: @order.Note</span> }</div>
+        <ul class="order-items">@foreach (var item in order.Items()) { <li><span>@item.Name <code>@item.Oem</code></span><strong>x@item.Qty</strong></li> }</ul>
+        <div class="order-foot">
+            @if (phone.Length > 0) { <a class="btn-mini btn-wa-mini" href="@wa" target="_blank" rel="noopener">WhatsApp'tan Yanıtla</a> }
+            <form action="/admin/siparis/@order.Id/sil" method="post" onsubmit="return confirm('Bu siparişi silmek istiyor musunuz?')">@Html.AntiForgeryToken()<button class="lnk">Kaydı Sil</button></form>
+        </div>
+    </article>
+}
+@if (Model.Rows.Count == 0) { <div class="panel empty-box">Henüz eşleşen sipariş kaydı bulunmuyor.</div> }
+</div>

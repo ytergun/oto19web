@@ -1,0 +1,42 @@
+@model Part
+@{
+    var edit = Model.Id > 0;
+    var image = Store.SafeImage(Model.Image);
+}
+<div class="page-head"><h1>@(edit ? "Parçayı Düzenle" : "Yeni Parça Ekle")</h1><a href="/admin" class="btn btn-ghost">Parça Listesine Dön</a></div>
+<form method="post" action="@(edit ? "/admin/parca/" + Model.Id : "/admin/parca")" enctype="multipart/form-data" class="part-form-grid">
+    @Html.AntiForgeryToken()
+    <div class="panel form">
+        <label>Parça Adı *<input name="name" value="@Model.Name" required></label>
+        <div class="form-row">
+            <label>OEM Kodu<input name="oem" value="@Model.Oem"></label>
+            <label>Araç markası<select name="brand" required><option value="">Marka seçin</option>
+                @foreach (var brand in Catalogue.Brands) { <option selected="@(Model.Brand == brand)" value="@brand">@brand</option> }
+            </select></label>
+        </div>
+        <div class="form-row">
+            <label>Kategori<select name="category">
+                @foreach (var category in Catalogue.Categories) { <option selected="@(Model.Category == category)" value="@category">@category</option> }
+            </select></label>
+            <label>Stok Durumu<select name="stock">
+                @foreach (var stock in Catalogue.Stocks) { <option selected="@(Model.Stock == stock)" value="@stock">@stock</option> }
+            </select></label>
+        </div>
+        <label>Uyumlu Araçlar<input name="vehicle" value="@Model.Vehicle" placeholder="Örn: Golf VII (5G)"></label>
+        <label>Ürün Açıklaması / Teknik Detay<textarea name="description" rows="5">@Model.Description</textarea></label>
+        <div class="form-actions"><button class="btn">@(edit ? "Değişiklikleri Kaydet" : "Parçayı Oluştur")</button><a href="/admin" class="btn btn-ghost">İptal</a></div>
+    </div>
+    <div class="panel form">
+        <h2>Ürün Görseli</h2>
+        <div id="dropZone" class="upload-zone">
+            <input id="imgInput" type="file" name="img" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+            <div class="preview-box" id="previewBox">
+                @if (image is not null) { <img src="@image" alt="@Model.Name"> }
+                else { <div class="preview-empty"><strong>Görsel Seç veya Buraya Sürükle</strong><span>JPG, PNG, WebP, GIF · Maks. 5 MB</span></div> }
+            </div>
+            <button type="button" id="pickImgBtn" class="btn btn-ghost full">Bilgisayardan Görsel Seç</button>
+        </div>
+        <label>Veya Görsel Bağlantısı (URL)<input name="image_url" id="imgUrlInput" placeholder="https://…"></label>
+        @if (image is not null) { <label class="check-inline"><input type="checkbox" name="remove_image" value="1"> Mevcut görseli kaldır</label> }
+    </div>
+</form>

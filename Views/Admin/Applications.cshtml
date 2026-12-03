@@ -1,0 +1,31 @@
+@model ListPage<Dealer>
+<div class="page-head"><h1>Bayi Başvuruları (@Model.Rows.Count)</h1></div>
+<nav class="cat-pills" aria-label="Başvuru durumları">
+    @foreach (var s in Catalogue.ApplicationStates.Prepend("")) {
+        var url = QueryHelpers.AddQueryString("/admin/basvurular", new Dictionary<string, string?> { ["durum"] = s, ["q"] = Model.Query });
+        <a class="pill @(s == Model.Status ? "active" : null)" href="@url">@(s == "" ? "Tümü" : s)</a>
+    }
+</nav>
+<form class="filter-bar" method="get" action="/admin/basvurular">
+    <input type="hidden" name="durum" value="@Model.Status">
+    <input name="q" type="search" aria-label="Başvuru ara" placeholder="Firma, vergi numarası veya şehir" value="@Model.Query">
+    <button class="btn">Ara</button>
+</form>
+<div class="tw panel" tabindex="0" aria-label="Bayi başvurusu kayıtları">
+<table class="tbl"><thead><tr><th>Firma</th><th>Yetkili / İletişim</th><th>Not</th><th>Durum</th><th>İşlemler</th></tr></thead><tbody>
+@foreach (var row in Model.Rows) {
+<tr>
+    <td><strong>@row.Firm</strong><div class="mut">@row.TaxNo · @row.City</div><div class="mut">@Catalogue.Date(row.Created)</div></td>
+    <td>@row.Person<br><a href="tel:@row.Phone">@row.Phone</a><br><a href="mailto:@row.Email">@row.Email</a></td>
+    <td>@row.Note</td>
+    <td><span class="st s-@Catalogue.Css(row.Status)">@row.Status</span>
+        <form action="/admin/basvuru/@row.Id/durum" method="post">@Html.AntiForgeryToken()
+            <select name="status" onchange="this.form.submit()" aria-label="Başvuru durumu">
+            @foreach (var s in Catalogue.ApplicationStates) { <option value="@s" selected="@(row.Status == s)">@s</option> }
+            </select>
+        </form></td>
+    <td><form action="/admin/basvuru/@row.Id/sil" method="post" onsubmit="return confirm('Bu başvuruyu silmek istiyor musunuz?')">@Html.AntiForgeryToken()<button class="lnk">Sil</button></form></td>
+</tr>
+}
+@if (Model.Rows.Count == 0) { <tr><td colspan="5" class="empty-td">Eşleşen başvuru bulunamadı.</td></tr> }
+</tbody></table></div>

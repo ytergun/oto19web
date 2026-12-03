@@ -1,0 +1,58 @@
+@model CatalogPage
+@{
+    var stats = (Summary)ViewData["Stats"]!;
+    var f = Model.Filter;
+    var cards = new[] {
+        ("Toplam Parça", stats.TotalParts, "Katalogdaki tüm referanslar", "/admin", ""),
+        ("Görseli Eksik", stats.MissingImages, "Görseli olmayan parçalar", "/admin?gorsel=yok", "kpi-warn"),
+        ("Stokta Yok", stats.OutOfStock, "Stok dışı parçalar", "/admin?stok=Yok", "kpi-warn"),
+        ("Yeni Siparişler", stats.NewOrders, $"{stats.TotalOrders} toplam sipariş", "/admin/siparisler", "kpi-accent"),
+        ("Bekleyen Bayi", stats.PendingApps, $"{stats.TotalApps} toplam başvuru", "/admin/basvurular", "")
+    };
+}
+<div class="page-head"><h1>Parça &amp; Katalog Yönetimi</h1><a class="btn" href="/admin/parca">+ Yeni Parça Ekle</a></div>
+<div class="kpi-grid">
+    @foreach (var (label, value, hint, href, css) in cards) {
+        <a class="kpi-card @css" href="@href"><span>@label</span><strong id="@(label == "Görseli Eksik" ? "missingImgCount" : null)">@value</strong><small>@hint</small></a>
+    }
+</div>
+<section class="panel">
+    <form class="filter-bar admin-filter" method="get" action="/admin">
+        <input type="search" name="q" placeholder="Parça adı, OEM veya araç ara" aria-label="Ara" value="@f.Q">
+        <select name="kat" aria-label="Kategori"><option value="">Tüm Kategoriler</option>
+            @foreach (var c in Catalogue.Categories) { <option selected="@(f.Kat == c)" value="@c">@c</option> }
+        </select>
+        <select name="gorsel" aria-label="Görsel"><option value="">Görsel: Tümü</option>
+            <option value="yok" selected="@(f.Gorsel == "yok")">Görselsizler</option><option value="var" selected="@(f.Gorsel == "var")">Görselliler</option>
+        </select>
+        <select name="stok" aria-label="Stok"><option value="">Stok: Tümü</option>
+            @foreach (var stock in Catalogue.Stocks) { <option selected="@(f.Stok == stock)" value="@stock">@stock</option> }
+        </select>
+        <button class="btn">Uygula</button>
+        @if (!string.IsNullOrEmpty(f.Q + f.Kat + f.Gorsel + f.Stok)) { <a class="btn btn-ghost" href="/admin">Temizle</a> }
+    </form>
+    <div class="tw" tabindex="0" aria-label="Parça kayıtları">
+        <table class="tbl"><thead><tr><th>Görsel</th><th>Parça / Araç</th><th>OEM / Marka</th><th>Kategori</th><th>Stok</th><th>İşlemler</th></tr></thead>
+        <tbody>
+        @foreach (var p in Model.Rows) {
+            <tr>
+                <td><div class="thumb-cell"><div class="admin-thumb" id="thumb-@p.Id">
+                    @if (Store.SafeImage(p.Image) is string image) { <img class="admin-thumb-img" src="@image" alt="" loading="lazy"> }
+                    else { <span class="admin-thumb-ph">–</span> }
+                </div><label class="quick-up-btn"><span>+ Görsel</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="quick-file-input" data-part-id="@p.Id" hidden></label></div></td>
+                <td><strong>@p.Name</strong><div class="mut">@p.Vehicle</div></td>
+                <td><code class="oem-code">@p.Oem</code><div class="mut">@p.Brand</div></td>
+                <td><span class="tag">@p.Category</span></td>
+                <td><form action="/admin/parca/@p.Id/stok" method="post" class="inline-form">@Html.AntiForgeryToken()
+                    <select name="stock" aria-label="Stok durumu" class="stock-sel s-@Catalogue.Css(p.Stock)" onchange="this.form.submit()">
+                        @foreach (var stock in Catalogue.Stocks) { <option selected="@(p.Stock == stock)" value="@stock">@stock</option> }
+                    </select></form></td>
+                <td><div class="act"><a class="btn-mini" href="/admin/parca/@p.Id">Düzenle</a>
+                    <form action="/admin/parca/@p.Id/sil" method="post" onsubmit="return confirm('Bu parçayı silmek istiyor musunuz?')">@Html.AntiForgeryToken()<button class="lnk">Sil</button></form>
+                </div></td>
+            </tr>
+        }
+        @if (Model.Rows.Count == 0) { <tr><td colspan="6" class="empty-td">Kriterlere uygun parça bulunamadı.</td></tr> }
+        </tbody></table>
+    </div>
+</section>
