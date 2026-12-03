@@ -1,0 +1,3 @@
+# Identify C# source and ASP.NET Core Razor views.
+*.cs linguist-language=C#
+*.cshtml linguist-language=HTML+Razor
