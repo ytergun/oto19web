@@ -1,0 +1,44 @@
+<dialog id="partModal" class="modal" aria-labelledby="pmTitle">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card">
+      <button type="button" class="modal-close" autofocus data-close-modal aria-label="Kapat">×</button>
+      <div class="modal-grid">
+        <div class="modal-media" id="pmMedia"></div>
+        <div class="modal-body">
+          <div class="modal-badges">
+            <span class="tag" id="pmCat"></span>
+            <span class="st" id="pmStock"></span>
+          </div>
+          <h2 id="pmTitle"></h2>
+          <p class="modal-brand" id="pmBrand"></p>
+          <div class="modal-specs">
+            <div class="spec-row">
+              <span>OEM Kodu</span>
+              <div class="spec-val">
+                <code id="pmOem">-</code>
+                <button type="button" id="pmCopyOem" class="btn-mini">Kopyala</button>
+              </div>
+            </div>
+            <div class="spec-row">
+              <span>Uyumlu Araç</span>
+              <strong id="pmVehicle">-</strong>
+            </div>
+          </div>
+          <div class="modal-desc-wrap">
+            <h4>Ürün Açıklaması</h4>
+            <p id="pmDesc" class="mut"></p>
+          </div>
+          <p id="pmOutNotice" class="modal-out-notice" hidden>Bu ürün şu an stokta yok. Güncel termin ve tedarik bilgisi için WhatsApp'tan sorabilirsiniz.</p>
+          <div class="modal-actions">
+            <div class="qty-box" id="pmQtyBox">
+              <button type="button" id="pmQtyMinus" aria-label="Azalt">−</button>
+              <input type="number" id="pmQty" value="1" min="1" max="999" aria-label="Adet">
+              <button type="button" id="pmQtyPlus" aria-label="Artır">+</button>
+            </div>
+            <button type="button" id="pmAddBtn" class="btn">Sipariş Listesine Ekle</button>
+            <a id="pmWaBtn" class="btn btn-wa" href="#" target="_blank" rel="noopener">WhatsApp'ta Sor</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>

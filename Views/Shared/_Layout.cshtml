@@ -1,0 +1,45 @@
+@{
+    var settings = (Dictionary<string, string>)ViewData["Settings"]!;
+    var whatsapp = "https://wa.me/" + settings["whatsapp"];
+    var navigation = new[] { ("/", "Ana Sayfa"), ("/katalog", "Parça Kataloğu"), ("/iletisim", "Hakkımızda & İletişim"), ("/bayi-basvuru", "Bayi Başvurusu") };
+}
+<!doctype html>
+<html lang="tr">
+<head><partial name="_Head" /></head>
+<body>
+<a class="btn skip-link" href="#main">İçeriğe geç</a>
+<header class="topbar"><div class="wrap topbar-in">
+    <a class="logo" href="/"><img src="/logo.jpg" alt="Oto19" class="logo-img"><span>OTO<b>19</b></span></a>
+    <input type="checkbox" id="mn" aria-label="Menüyü aç">
+    <label for="mn" class="burger" aria-hidden="true"><span></span><span></span><span></span></label>
+    <nav class="nav" aria-label="Ana menü">
+        @foreach (var (href, label) in navigation) {
+            var current = Context.Request.Path.Equals(href);
+            <a href="@href" class="@(current ? "active" : null)" aria-current="@(current ? "page" : null)">@label</a>
+        }
+        <a href="/liste" class="nav-list @(Context.Request.Path.Equals("/liste") ? "active" : null)">Sipariş Listem <span id="cnt" class="badge">0</span></a>
+        <a class="wa-pill" href="@whatsapp" target="_blank" rel="noopener">WhatsApp Sipariş</a>
+    </nav>
+</div></header>
+<main class="wrap main-content" id="main" tabindex="-1">@RenderBody()</main>
+<footer class="footer">
+    <div class="wrap footer-grid">
+        <div><a href="/" class="logo"><span class="logo-mark" aria-hidden="true">O19</span> OTO<b>19</b></a>
+            <p class="mut footer-desc">@settings["tagline"]. @settings["notice"]</p></div>
+        <div><h4>Hızlı Bağlantılar</h4><ul class="footer-links">
+            @foreach (var (href, label) in navigation.Skip(1)) { <li><a href="@href">@label</a></li> }
+            <li><a href="/liste">Sipariş Listem</a></li>
+        </ul></div>
+        <div><h4>İletişim Bilgileri</h4><ul class="footer-info">
+            <li>Adres: @settings["address"]</li><li>Telefon: <a href="tel:@settings["phone"]">@settings["phone"]</a></li>
+            <li>E-posta: <a href="mailto:@settings["email"]">@settings["email"]</a></li><li>Çalışma saatleri: @settings["hours"]</li>
+        </ul></div>
+    </div>
+    <div class="wrap footer-bottom"><span>© @DateTime.UtcNow.Year @settings["company_name"]</span><a href="/admin/giris" class="admin-entry">Yönetici Girişi</a></div>
+</footer>
+<partial name="_PartDialog" />
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>window.WA = @Html.Raw(JsonSerializer.Serialize(settings["whatsapp"])); window.OTO19_BRANDS = @Html.Raw(JsonSerializer.Serialize(Catalogue.Brands));</script>
+<script src="/app.js"></script>
+</body>
+</html>

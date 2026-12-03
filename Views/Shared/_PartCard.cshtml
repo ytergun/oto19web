@@ -1,0 +1,29 @@
+@model Part
+@{
+    var settings = (Dictionary<string, string>)ViewData["Settings"]!;
+    var inStock = Model.Stock == "Var";
+    var message = Uri.EscapeDataString($"Merhaba, {Model.Name} parçası için stok ve termin bilgisi almak istiyorum.");
+    var whatsapp = $"https://wa.me/{settings["whatsapp"]}?text={message}";
+    var image = Store.SafeImage(Model.Image);
+}
+<article class="card @(inStock ? "" : "card-out")" data-id="@Model.Id" data-name="@Model.Name" data-oem="@Model.Oem"
+    data-brand="@Model.Brand" data-category="@Model.Category" data-vehicle="@Model.Vehicle" data-stock="@(inStock ? "Var" : "Yok")"
+    data-image="@image" data-desc="@Model.Description">
+    <button type="button" class="card-media open-detail" aria-haspopup="dialog" aria-label="@(Model.Name + " detaylarını aç")">
+        @if (image is not null) { <img loading="lazy" src="@image" alt="@Model.Name"> }
+        else { <span class="part-ph" aria-hidden="true">@Model.Category</span> }
+        <span class="st s-@Catalogue.Css(Model.Stock) card-stock">@(inStock ? "Stokta" : "Stokta yok")</span>
+    </button>
+    <div class="cb">
+        <div class="card-top"><span class="tag">@Model.Category</span><span class="brand-chip">@Model.Brand</span></div>
+        <h3>@Model.Name</h3>
+        @if (!string.IsNullOrEmpty(Model.Oem)) { <p class="m oem-line">OEM: <strong>@Model.Oem</strong></p> }
+        <p class="m vehicle-line">@(string.IsNullOrWhiteSpace(Model.Vehicle) ? "Araç uyumluluğunu sorun" : Model.Vehicle)</p>
+        <div class="card-actions">
+            <button type="button" class="btn btn-ghost open-detail" aria-haspopup="dialog" aria-label="@(Model.Name + " detayları")">Detay</button>
+            @if (inStock) {
+                <button type="button" class="btn add" data-id="@Model.Id" data-name="@Model.Name" data-oem="@Model.Oem" data-brand="@Model.Brand" data-image="@image">Listeye Ekle</button>
+            } else { <a class="btn btn-wa-outline" href="@whatsapp" target="_blank" rel="noopener">WhatsApp'tan Sor</a> }
+        </div>
+    </div>
+</article>

@@ -1,0 +1,33 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var stats = (Summary)ViewData["Stats"]!;
+    var links = new[] { ("/admin", "Parçalar", 0L), ("/admin/siparisler", "Siparişler", stats.NewOrders), ("/admin/basvurular", "Bayi Başvuruları", stats.PendingApps), ("/admin/ayarlar", "Site Ayarları", 0L) };
+    var tokens = Antiforgery.GetAndStoreTokens(Context);
+}
+<!doctype html>
+<html lang="tr">
+<head><partial name="_Head" /><meta name="csrf-token" content="@tokens.RequestToken"></head>
+<body class="admin-body">
+<a class="btn skip-link" href="#main">İçeriğe geç</a>
+<header class="topbar admin-topbar"><div class="wrap topbar-in">
+    <a class="logo" href="/admin"><img src="/logo.jpg" alt="Oto19" class="logo-img"><span>OTO<b>19</b><small>YÖNETİM</small></span></a>
+    <input type="checkbox" id="mn" aria-label="Menüyü aç">
+    <label for="mn" class="burger" aria-hidden="true"><span></span><span></span><span></span></label>
+    <nav class="nav" aria-label="Yönetim menüsü">
+        @foreach (var (href, label, count) in links) {
+            var current = Context.Request.Path.Equals(href);
+            <a href="@href" class="@(current ? "active" : null)" aria-current="@(current ? "page" : null)">@label @if (count > 0) { <span class="badge">@count</span> }</a>
+        }
+        <a href="/" target="_blank" rel="noopener" class="nav-ext">Mağazayı Gör</a>
+        <a href="/admin/cikis" class="nav-logout">Çıkış</a>
+    </nav>
+</div></header>
+<main class="wrap main-content" id="main" tabindex="-1">
+    @if (ViewData["Notice"] is string notice) { <div class="alert alert-ok" role="status">@notice</div> }
+    @if (ViewData["Error"] is string error) { <div class="alert alert-err" role="alert">@error</div> }
+    @RenderBody()
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="/admin.js"></script>
+</body>
+</html>
