@@ -1,0 +1,15 @@
+bin/
+obj/
+artifacts/
+.keys/
+.vs/
+*.user
+.env
+.env.pgpass
+
+# Yerel veriler ve müşteri belgeleri
+.postgres-data/
+*.db
+*.sqlite*
+*.dump
+brief.png

@@ -1,0 +1,16 @@
+**
+!Dockerfile
+!*.csproj
+!packages.lock.json
+!*.cs
+!Data/
+!Data/**
+!appsettings.json
+!Controllers/
+!Controllers/**
+!Models/
+!Models/**
+!Views/
+!Views/**
+!wwwroot/
+!wwwroot/**
